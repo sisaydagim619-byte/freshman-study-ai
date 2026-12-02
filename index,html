@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Freshman AI Study Coach</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f1f5f9; }
+    .prose-ai h1, .prose-ai h2, .prose-ai h3 { font-weight: 700; margin-top: 0.8rem; color: #a5b4fc; }
+    .prose-ai ul, .prose-ai ol { padding-left: 1.2rem; margin: 0.5rem 0; list-style: disc; }
+    .prose-ai p { margin: 0.5rem 0; line-height: 1.65; }
+    .prose-ai strong { color: #fde68a; }
+    .tab-active { color: #818cf8; border-top: 2px solid #818cf8; }
+  </style>
+</head>
+<body class="pb-24 min-h-screen">
+
+  <!-- Header & Progress -->
+  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-lg mx-auto">
+      <div class="flex justify-between items-center mb-2">
+        <div>
+          <h1 class="text-lg font-bold text-indigo-400">🎓 የ13 ቀን ሚድ ፈተና ጉዞ</h1>
+          <p class="text-xs text-slate-400" id="countdownText">ታህሳስ 5 ሚድ ፈተና ይጀምራል</p>
+        </div>
+        <span id="progressBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300">0/26 (0%)</span>
+      </div>
+      <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+        <div id="progressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- TAB 1: ROADMAP -->
+    <section id="tab-roadmap" class="space-y-3">
+      <div class="bg-indigo-950/50 border border-indigo-800/50 rounded-xl p-3 text-xs text-indigo-200">
+        💡 <b>ምክር፦</b> ማታ የምታጠኚውን ቻፕተር ከጎኑ <b>«AI ✨»</b> የሚለውን በመንካት በቀላሉ መረዳት እና ቀን ነፃ ሰዓት ስታገኚ በጥያቄ (Quiz) ራስሽን መፈተን ትችያለሽ።
+      </div>
+      <div id="scheduleList" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 2: AI TUTOR -->
+    <section id="tab-ai" class="hidden space-y-4">
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-3">
+        <label class="block text-xs text-slate-400">የምታጠኚውን ቻፕተር ምረጪ</label>
+        <select id="topicSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="askAI('explain')" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition text-white text-xs font-semibold py-2.5 px-2 rounded-xl">
+            📖 አስረዳኝ
+          </button>
+          <button onclick="askAI('quiz')" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white text-xs font-semibold py-2.5 px-2 rounded-xl">
+            ✍️ ፈትነኝ (Quiz)
+          </button>
+          <button onclick="askAI('summary')" class="bg-amber-600 hover:bg-amber-500 active:scale-95 transition text-white text-xs font-semibold py-2.5 px-2 rounded-xl">
+            ⚡ ዋና ነጥቦች
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="customQuestion" type="text" placeholder="ያልገባሽን ማንኛውንም ጥያቄ እዚህ ጻፊ..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          <button onclick="askAI('custom')" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-xl text-sm font-bold">ላክ</button>
+        </div>
+      </div>
+
+      <div id="aiResponseBox" class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 min-h-[220px] prose-ai text-sm text-slate-200">
+        <p class="text-slate-400 text-center mt-12">ቻፕተር መርጠሽ ከላይ ካሉት ቁልፎች አንዱን ስትነኪ AI አስጠኚሽ እዚህ መልስ ይሰጥሻል። ✨</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: FOCUS TIMER & CHECK-IN -->
+    <section id="tab-focus" class="hidden space-y-5">
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 text-center space-y-4">
+        <h2 class="text-sm font-bold text-indigo-300">⏱ የትኩረት ታይመር (45 ደቂቃ ጥናት / 10 ደቂቃ እረፍት)</h2>
+        <div id="timerDisplay" class="text-5xl font-mono font-bold tracking-wider text-white">45:00</div>
+        <div class="flex justify-center gap-3">
+          <button id="timerToggleBtn" onclick="toggleTimer()" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-xl text-sm font-bold">ጀምር</button>
+          <button onclick="resetTimer(45)" class="bg-slate-700 hover:bg-slate-600 px-4 py-2.5 rounded-xl text-sm">45 ደቂቃ</button>
+          <button onclick="resetTimer(10)" class="bg-emerald-700/70 hover:bg-emerald-600 px-4 py-2.5 rounded-xl text-sm">እረፍት (10)</button>
+        </div>
+        <p class="text-xs text-slate-400">ዛሬ በታይመር የተጠና: <b id="minutesToday" class="text-emerald-400">0</b> ደቂቃ</p>
+      </div>
+
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h2 class="text-sm font-bold text-emerald-300">📩 የ10 ሰከንድ የማታ ሪፖርት</h2>
+        <div>
+          <label class="block text-xs text-slate-400 mb-2">ዛሬ እንዴት ነበር?</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="selectMood('😊 አሪፍ ነበር')" class="mood-btn bg-slate-900 border border-slate-700 py-2.5 rounded-xl text-xs">😊 አሪፍ</button>
+            <button onclick="selectMood('😐 መካከለኛ')" class="mood-btn bg-slate-900 border border-slate-700 py-2.5 rounded-xl text-xs">😐 መካከለኛ</button>
+            <button onclick="selectMood('😫 ደክሞኛል')" class="mood-btn bg-slate-900 border border-slate-700 py-2.5 rounded-xl text-xs">😫 ደክሞኛል</button>
+          </div>
+        </div>
+        <textarea id="reportNote" rows="2" placeholder="አጭር ማስታወሻ (ለምሳሌ የከበደሽ ቻፕተር ካለ)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+        <button id="sendReportBtn" onclick="sendReport()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition py-3 rounded-xl font-bold text-sm">
+          የዛሬን ሪፖርት ላክ 🚀
+        </button>
+        <p id="reportStatus" class="text-xs text-center text-emerald-400 hidden"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-30">
+    <div class="max-w-lg mx-auto grid grid-cols-3 text-center text-xs">
+      <button onclick="switchTab('roadmap')" id="nav-roadmap" class="py-3 tab-active font-semibold">📅 ፕሮግራም</button>
+      <button onclick="switchTab('ai')" id="nav-ai" class="py-3 text-slate-400 font-semibold">🤖 AI አስጠኚ</button>
+      <button onclick="switchTab('focus')" id="nav-focus" class="py-3 text-slate-400 font-semibold">⏱ ታይመር & ሪፖርት</button>
+    </div>
+  </nav>
+
+  <script>
+    const API_BASE = "https://study-ai.sisaydagim619.workers.dev";
+
+    const SCHEDULE = [
+      { day: "ህዳር 22", date: "2026-12-01", items: [{ id: "d22_1", title: "Maths Ch 1" }, { id: "d22_2", title: "Physical Ed Ch 1" }] },
+      { day: "ህዳር 23 (ዛሬ)", date: "2026-12-02", items: [{ id: "d23_1", title: "Physics Ch 1" }, { id: "d23_2", title: "English Ch 1" }] },
+      { day: "ህዳር 24", date: "2026-12-03", items: [{ id: "d24_1", title: "Maths Ch 2" }, { id: "d24_2", title: "Geography Ch 1" }] },
+      { day: "ህዳር 25", date: "2026-12-04", items: [{ id: "d25_1", title: "Physics Ch 2" }, { id: "d25_2", title: "Logic Ch 1" }] },
+      { day: "ህዳር 26", date: "2026-12-05", items: [{ id: "d26_1", title: "Physics Ch 3" }, { id: "d26_2", title: "Physical Ed Ch 2" }] },
+      { day: "ህዳር 27", date: "2026-12-06", items: [{ id: "d27_1", title: "Psychology Ch 1" }, { id: "d27_2", title: "English Ch 2" }] },
+      { day: "ህዳር 28", date: "2026-12-07", items: [{ id: "d28_1", title: "Logic Ch 2" }, { id: "d28_2", title: "Geography Ch 2" }] },
+      { day: "ህዳር 29", date: "2026-12-08", items: [{ id: "d29_1", title: "Psychology Ch 2" }, { id: "d29_2", title: "Physical Ed Ch 3" }] },
+      { day: "ህዳር 30", date: "2026-12-09", items: [{ id: "d30_1", title: "Psychology Ch 3" }, { id: "d30_2", title: "Geography Ch 3" }] },
+      { day: "ታህሳስ 1", date: "2026-12-10", items: [{ id: "d01_1", title: "English Ch 3" }, { id: "d01_2", title: "Revise Maths" }] },
+      { day: "ታህሳስ 2", date: "2026-12-11", items: [{ id: "d02_1", title: "Revise Maths" }, { id: "d02_2", title: "Revise Physics" }] },
+      { day: "ታህሳስ 3", date: "2026-12-12", items: [{ id: "d03_1", title: "Revise Physics" }, { id: "d03_2", title: "Revise Geography & Psychology" }] },
+      { day: "ታህሳስ 4", date: "2026-12-13", items: [{ id: "d04_1", title: "Revise Logic" }, { id: "d04_2", title: "Taking Rest (እረፍት)" }] }
+    ];
+
+    let completed = JSON.parse(localStorage.getItem("completed_tasks") || '["d22_1"]');
+    let studyMinutes = Number(localStorage.getItem("study_minutes") || 0);
+    let selectedMood = "😊 አሪፍ ነበር";
+
+    const allItems = SCHEDULE.flatMap(d => d.items);
+    const todayISO = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+
+    function renderSchedule() {
+      const container = document.getElementById("scheduleList");
+      const select = document.getElementById("topicSelect");
+      container.innerHTML = "";
+      select.innerHTML = "";
+
+      SCHEDULE.forEach(dayObj => {
+        const isToday = dayObj.date === todayISO;
+        const card = document.createElement("div");
+        card.className = isToday
+          ? "bg-indigo-950/40 border-2 border-indigo-500 rounded-2xl p-3.5 space-y-2.5"
+          : "bg-slate-800/70 border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5";
+        card.innerHTML = `<div class="text-xs font-bold ${isToday ? "text-emerald-400" : "text-indigo-400"}">${dayObj.day}</div>`;
+
+        dayObj.items.forEach(item => {
+          const isDone = completed.includes(item.id);
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between bg-slate-900/70 rounded-xl px-3 py-2.5";
+          row.innerHTML = `
+            <label class="flex items-center gap-3 cursor-pointer flex-1">
+              <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleTask('${item.id}')" class="w-4 h-4 accent-emerald-500 rounded" />
+              <span class="text-sm ${isDone ? "line-through text-slate-500" : "text-slate-100"}">${item.title}</span>
+            </label>
+            <button onclick="openTopicInAI('${item.title}')" class="text-xs bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 px-2.5 py-1 rounded-lg font-semibold">
+              AI ✨
+            </button>
+          `;
+          card.appendChild(row);
+
+          const opt = document.createElement("option");
+          opt.value = item.title;
+          opt.textContent = `${dayObj.day} — ${item.title}`;
+          if (isToday && item.id.endsWith("_1")) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        container.appendChild(card);
+      });
+
+      updateProgressUI();
+    }
+
+    function toggleTask(id) {
+      if (completed.includes(id)) {
+        completed = completed.filter(x => x !== id);
+      } else {
+        completed.push(id);
+      }
+      localStorage.setItem("completed_tasks", JSON.stringify(completed));
+      renderSchedule();
+    }
+
+    function updateProgressUI() {
+      const total = allItems.length;
+      const done = completed.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressBadge").textContent = `${done}/${total} (${pct}%)`;
+      document.getElementById("minutesToday").textContent = studyMinutes;
+    }
+
+    function switchTab(tab) {
+      ["roadmap", "ai", "focus"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        nav.classList.toggle("tab-active", t === tab);
+        nav.classList.toggle("text-slate-400", t !== tab);
+      });
+    }
+
+    function openTopicInAI(title) {
+      document.getElementById("topicSelect").value = title;
+      switchTab("ai");
+    }
+
+    async function askAI(mode) {
+      const topic = document.getElementById("topicSelect").value;
+      const question = document.getElementById("customQuestion").value.trim();
+      const box = document.getElementById("aiResponseBox");
+
+      if (mode === "custom" && !question) return;
+
+      box.innerHTML = `<div class="text-center py-10 text-indigo-300 animate-pulse">🤖 AI አስጠኚሽ እያዘጋጀ ነው...</div>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/tutor`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, mode, question })
+        });
+        const data = await res.json();
+        box.innerHTML = marked.parse(data.reply || "መልስ አልተገኘም።");
+        if (mode === "custom") document.getElementById("customQuestion").value = "";
+      } catch (e) {
+        box.innerHTML = `<p class="text-rose-400">⚠️ ከሰርቨር ጋር መገናኘት አልተቻለም። ኢንተርኔት አረጋግጪ።</p>`;
+      }
+    }
+
+    let timerSeconds = 45 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "ቀጥል";
+      } else {
+        btn.textContent = "አቁም";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            if (timerSeconds % 60 === 0) {
+              studyMinutes++;
+              localStorage.setItem("study_minutes", studyMinutes);
+              updateProgressUI();
+            }
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "ጀምር";
+            alert("🎉 ጎበዝ! ይህን ክፍለ ጊዜ ጨርሰሻል፤ አሁን 10 ደቂቃ እረፍት ውሰጂ!");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer(mins) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = mins * 60;
+      document.getElementById("timerToggleBtn").textContent = "ጀምር";
+      updateTimerDisplay();
+    }
+
+    function selectMood(mood) {
+      selectedMood = mood;
+      document.querySelectorAll(".mood-btn").forEach(btn => {
+        btn.classList.toggle("border-emerald-500", btn.textContent.includes(mood.split(" ")[0]));
+        btn.classList.toggle("bg-emerald-950/60", btn.textContent.includes(mood.split(" ")[0]));
+      });
+    }
+
+    async function sendReport() {
+      const btn = document.getElementById("sendReportBtn");
+      const status = document.getElementById("reportStatus");
+      const note = document.getElementById("reportNote").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "እየተላከ ነው...";
+
+      try {
+        await fetch(`${API_BASE}/api/report`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            completedTasks: completed,
+            totalTasks: allItems.length,
+            mood: selectedMood,
+            note,
+            studyMinutes
+          })
+        });
+        status.textContent = "✅ ሪፖርቱ በተሳካ ሁኔታ ተልኳል! ጎበዝ ነሽ!";
+        status.classList.remove("hidden");
+        document.getElementById("reportNote").value = "";
+      } catch (e) {
+        status.textContent = "⚠️ ሪፖርቱ አልተላከም፤ ኢንተርኔት አረጋግጪ።";
+        status.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "የዛሬን ሪፖርት ላክ 🚀";
+      }
+    }
+
+    renderSchedule();
+  </script>
+</body>
+</html>
