@@ -19,13 +19,12 @@
 </head>
 <body class="pb-24 min-h-screen">
 
-  <!-- Header & Progress -->
   <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
     <div class="max-w-lg mx-auto">
       <div class="flex justify-between items-center mb-2">
         <div>
           <h1 class="text-lg font-bold text-indigo-400">🎓 የ13 ቀን ሚድ ፈተና ጉዞ</h1>
-          <p class="text-xs text-slate-400" id="countdownText">ታህሳስ 5 ሚድ ፈተና ይጀምራል</p>
+          <p class="text-xs text-slate-400">ታህሳስ 5 ሚድ ፈተና ይጀምራል</p>
         </div>
         <span id="progressBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300">0/26 (0%)</span>
       </div>
@@ -36,7 +35,6 @@
   </header>
 
   <main class="max-w-lg mx-auto px-4 pt-4">
-
     <!-- TAB 1: ROADMAP -->
     <section id="tab-roadmap" class="space-y-3">
       <div class="bg-indigo-950/50 border border-indigo-800/50 rounded-xl p-3 text-xs text-indigo-200">
@@ -104,10 +102,8 @@
         <p id="reportStatus" class="text-xs text-center text-emerald-400 hidden"></p>
       </div>
     </section>
-
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-30">
     <div class="max-w-lg mx-auto grid grid-cols-3 text-center text-xs">
       <button onclick="switchTab('roadmap')" id="nav-roadmap" class="py-3 tab-active font-semibold">📅 ፕሮግራም</button>
